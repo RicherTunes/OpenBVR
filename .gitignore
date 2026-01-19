@@ -49,3 +49,6 @@ go.work.sum
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Personal / local test data (do not commit)
+/data/
