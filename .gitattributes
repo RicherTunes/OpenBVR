@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.exe binary
+*.msi binary
+*.zip binary
+*.mp4 binary
+*.bvr binary

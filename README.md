@@ -1,0 +1,64 @@
+# OpenBVR
+
+OpenBVR is a small Windows-first tool that tries very hard to play Blue Iris `.bvr` clips **without** installing Blue Iris on the viewing machine.
+
+It works by:
+
+1. **Sniffing** the file to guess whether it's a normal container (MP4/MKV/TS/...) or an Annex-B raw stream (H.264/HEVC).
+2. **Probing VLC headlessly** (`cvlc.exe`) against a short list of demuxer candidates to pick the best `--demux=...`.
+3. If VLC still can't open the file cleanly (or if you force it), **salvaging with FFmpeg** into MP4/MKV (remux/copy first; optional transcode as last resort), then opening the result in VLC.
+
+This is not magic — some `.bvr` files are truly not VLC/FFmpeg-friendly — but this approach gets you as close to "just double-click it" as reality allows.
+
+## Quick start (end-user)
+
+Download a release zip, extract, then run:
+
+```bat
+openbvr.exe "D:\BlueIris\Cam1\clip.bvr"
+```
+
+Useful options:
+
+```bat
+openbvr.exe -debug "clip.bvr"
+openbvr.exe -prefer-h265 "clip.bvr"
+openbvr.exe -force-remux "clip.bvr"
+openbvr.exe -convert-only -export-sidecar -output-format mp4 "clip.bvr"
+```
+
+## One-step setup (end-user, per-user install)
+
+From the extracted release folder:
+
+- `Setup.cmd` = install + optionally download portable VLC + portable FFmpeg + write `openbvr.ini`
+- `Install.cmd` = only install OpenBVR + file association + context menu
+- `Uninstall.cmd` = remove per-user install + registry entries
+
+## Build (developers)
+
+Requires Go 1.21+.
+
+```bash
+go test ./...
+
+# Build for Windows x64
+GOOS=windows GOARCH=amd64 go build -o dist/openbvr.exe ./cmd/openbvr
+
+# Build for Windows ARM64
+GOOS=windows GOARCH=arm64 go build -o dist/openbvr.exe ./cmd/openbvr
+```
+
+## Repository layout
+
+- `cmd/openbvr` ... main executable
+- `internal/sniff` ... file sniffing for container/raw codec
+- `internal/vlc` ... VLC discovery + cvlc probe + launch
+- `internal/ffmpeg` ... FFmpeg discovery + salvage pipeline
+- `packaging/windows/OpenBVR` ... `.cmd` and PowerShell setup/install scripts
+- `packaging/msi/wix` ... starter WiX files (MSI work-in-progress)
+
+## License
+
+MIT (see `LICENSE`).
+
