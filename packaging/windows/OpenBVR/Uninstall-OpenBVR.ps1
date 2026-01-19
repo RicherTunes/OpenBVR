@@ -12,11 +12,11 @@ Run:
 [CmdletBinding()]
 param(
   [switch]$KeepFiles,
-  [switch]$Debug
+  [switch]$Trace
 )
 
 function Write-DebugLog([string]$msg) {
-  if ($Debug) { Write-Host "[debug] $msg" -ForegroundColor DarkGray }
+  if ($Trace) { Write-Host "[trace] $msg" -ForegroundColor DarkGray }
 }
 
 $InstallDir = Join-Path $env:LOCALAPPDATA "OpenBVR"
@@ -55,16 +55,17 @@ try {
 
 # Remove context menu
 try {
-  $ctxKey = "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenBVR"
-  if (Test-Path $ctxKey) {
-    Remove-Item -Path $ctxKey -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host "Removed context menu entry."
-  }
-
-  $ctxKey2 = "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenBVR (Remux)"
-  if (Test-Path $ctxKey2) {
-    Remove-Item -Path $ctxKey2 -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host "Removed context menu entry (Remux)."
+  $ctxKeys = @(
+    "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenBVR",
+    "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenBVR (Remux)",
+    "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenBVR (VLC)",
+    "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenBVR (VLC, Remux)"
+  )
+  foreach ($k in $ctxKeys) {
+    if (Test-Path $k) {
+      Remove-Item -Path $k -Recurse -Force -ErrorAction SilentlyContinue
+      Write-Host "Removed context menu entry: $k"
+    }
   }
 } catch {
   Write-Warning "Failed to remove context menu entry: $_"
