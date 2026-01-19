@@ -42,11 +42,28 @@ Requires Go 1.21+.
 ```bash
 go test ./...
 
+# Check formatting + vet (recommended)
+go vet ./...
+gofmt -w .
+
 # Build for Windows x64
 GOOS=windows GOARCH=amd64 go build -o dist/openbvr.exe ./cmd/openbvr
 
 # Build for Windows ARM64
 GOOS=windows GOARCH=arm64 go build -o dist/openbvr.exe ./cmd/openbvr
+```
+
+Windows convenience scripts:
+
+```powershell
+./scripts/check.ps1
+./scripts/build.ps1 -Arch both -Package
+```
+
+Install the CLI from source (Go toolchain):
+
+```bash
+go install github.com/RicherTunes/OpenBVR/cmd/openbvr@latest
 ```
 
 ## Repository layout
@@ -57,8 +74,8 @@ GOOS=windows GOARCH=arm64 go build -o dist/openbvr.exe ./cmd/openbvr
 - `internal/ffmpeg` ... FFmpeg discovery + salvage pipeline
 - `packaging/windows/OpenBVR` ... `.cmd` and PowerShell setup/install scripts
 - `packaging/msi/wix` ... starter WiX files (MSI work-in-progress)
+- `docs/config.md` ... config file and env overrides
 
 ## License
 
 MIT (see `LICENSE`).
-

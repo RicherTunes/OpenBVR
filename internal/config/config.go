@@ -14,10 +14,13 @@ import (
 // Config represents OpenBVR configuration.
 //
 // File format: a tiny INI-ish file:
-//   ; comment
-//   key=value
+//
+//	; comment
+//	key=value
+//
 // Supported keys (case-insensitive):
-//   vlc, ffmpeg, ffprobe, cache, assume_fps
+//
+//	vlc, ffmpeg, ffprobe, cache, assume_fps
 //
 // Values may be absolute paths or directories. If a value is a directory, the
 // corresponding executable name will be appended (e.g. vlc.exe, ffmpeg.exe).
