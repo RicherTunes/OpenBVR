@@ -1,22 +1,51 @@
+# Build/release outputs
 /dist/
 /dist_arm64/
 /release_x64/
 /release_arm64/
 /openbvr
-*.zip
+
+# Binaries for programs and plugins
 *.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Archives/installers
+*.zip
 *.msi
+
+# WiX build outputs
 *.wixobj
 *.wixpdb
 *.wixmst
+
+# Logs and misc outputs
 *.log
+
+# Test binary and artifacts
 *.test
 *.out
 coverage*.txt
+coverage.*
+*.coverprofile
+profile.cov
 *.pprof
 *.prof
+
+# Go workspace file
+go.work
+go.work.sum
+
+# env file
+.env
+
+# Editor/IDE
 /.idea/
 /.vscode/
+
+# OS files
 .DS_Store
 Thumbs.db
 Desktop.ini
