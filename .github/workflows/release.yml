@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21.x"
+
+      - name: Build + package (amd64, arm64)
+        shell: pwsh
+        run: |
+          ./scripts/check.ps1
+          ./scripts/build.ps1 -Arch both -Package -Version "${{ github.ref_name }}"
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          $amd = "OpenBVR-Windows-amd64.zip"
+          $arm = "OpenBVR-Windows-arm64.zip"
+          $lines = @()
+          $lines += "{0}  {1}" -f (Get-FileHash $amd -Algorithm SHA256).Hash.ToLower(), $amd
+          $lines += "{0}  {1}" -f (Get-FileHash $arm -Algorithm SHA256).Hash.ToLower(), $arm
+          $lines | Out-File -Encoding ascii -NoNewline "OpenBVR-SHA256SUMS.txt"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            OpenBVR-Windows-amd64.zip
+            OpenBVR-Windows-arm64.zip
+            OpenBVR-SHA256SUMS.txt

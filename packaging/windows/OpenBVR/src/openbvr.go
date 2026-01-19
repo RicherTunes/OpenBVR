@@ -32,15 +32,15 @@ type Options struct {
 	PreferH265   bool
 
 	// FFmpeg salvage
-	FfmpegPath     string
-	FfprobePath    string
-	NoRemux        bool
-	NoTranscode    bool
-	ForceRemux     bool
-	ConvertOnly    bool
-	RemuxDir       string
-	CacheKeepDays  int
-	RemuxTimeoutS  int
+	FfmpegPath    string
+	FfprobePath   string
+	NoRemux       bool
+	NoTranscode   bool
+	ForceRemux    bool
+	ConvertOnly   bool
+	RemuxDir      string
+	CacheKeepDays int
+	RemuxTimeoutS int
 
 	// UX
 	Debug      bool
@@ -1042,7 +1042,7 @@ func remuxWithFfmpeg(opt Options, ff FfmpegPaths, vlc VlcPaths, inPath string, s
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, `OpenBVR - smart VLC launcher for Blue Iris .bvr files (with FFmpeg salvage)
+	fmt.Fprint(os.Stderr, `OpenBVR - smart VLC launcher for Blue Iris .bvr files (with FFmpeg salvage)
 
 Usage:
   openbvr.exe [options] <file1.bvr> [file2.bvr ...]

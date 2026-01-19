@@ -12,14 +12,20 @@ import (
 	"strings"
 	"time"
 
-	"github.com/openbvr/openbvr/internal/cache"
-	"github.com/openbvr/openbvr/internal/config"
-	"github.com/openbvr/openbvr/internal/ffmpeg"
-	"github.com/openbvr/openbvr/internal/sniff"
-	"github.com/openbvr/openbvr/internal/vlc"
+	"github.com/RicherTunes/OpenBVR/internal/cache"
+	"github.com/RicherTunes/OpenBVR/internal/config"
+	"github.com/RicherTunes/OpenBVR/internal/ffmpeg"
+	"github.com/RicherTunes/OpenBVR/internal/sniff"
+	"github.com/RicherTunes/OpenBVR/internal/vlc"
 )
 
 const sniffMaxBytes = 1024 * 1024
+
+var (
+	version = "dev"
+	commit  = ""
+	date    = ""
+)
 
 func main() {
 	// Flags (keep compatibility with older docs: use single-dash flags).
@@ -46,12 +52,47 @@ func main() {
 	debug := flag.Bool("debug", false, "Verbose logs")
 	dryRun := flag.Bool("dry-run", false, "Do not launch VLC; only print what would happen")
 	selfTest := flag.Bool("self-test", false, "Print tool discovery results and exit")
+	printVersion := flag.Bool("version", false, "Print version and exit")
+
+	flag.Usage = func() {
+		exe := filepath.Base(os.Args[0])
+		fmt.Fprintf(os.Stderr, "Usage:\n  %s [options] <file1.bvr> [file2.bvr ...]\n\n", exe)
+		fmt.Fprintln(os.Stderr, "Notes:")
+		fmt.Fprintln(os.Stderr, "  - This is a Windows-first tool (VLC/FFmpeg discovery is Windows-optimized).")
+		fmt.Fprintln(os.Stderr, "  - On other OSes, you can still use -dry-run for testing.")
+		fmt.Fprintln(os.Stderr, "")
+		fmt.Fprintln(os.Stderr, "Examples:")
+		fmt.Fprintf(os.Stderr, "  %s -debug \"clip.bvr\"\n", exe)
+		fmt.Fprintf(os.Stderr, "  %s -prefer-h265 \"clip.bvr\"\n", exe)
+		fmt.Fprintf(os.Stderr, "  %s -force-remux \"clip.bvr\"\n", exe)
+		fmt.Fprintf(os.Stderr, "  %s -convert-only -export-sidecar -output-format mp4 \"clip.bvr\"\n", exe)
+		fmt.Fprintln(os.Stderr, "")
+		fmt.Fprintln(os.Stderr, "Environment variables (override config):")
+		fmt.Fprintln(os.Stderr, "  OPENBVR_VLC, OPENBVR_FFMPEG, OPENBVR_FFPROBE, OPENBVR_CACHE")
+		fmt.Fprintln(os.Stderr, "")
+		fmt.Fprintf(os.Stderr, "Config file (default):\n  %s\n", config.DefaultPath())
+		fmt.Fprintln(os.Stderr, "")
+		fmt.Fprintln(os.Stderr, "Options:")
+		flag.PrintDefaults()
+	}
 
 	flag.Parse()
 	paths := flag.Args()
+
+	if *printVersion {
+		v := version
+		if commit != "" {
+			v += " (" + commit + ")"
+		}
+		if date != "" {
+			v += " " + date
+		}
+		fmt.Println(v)
+		return
+	}
+
 	if len(paths) == 0 {
-		fmt.Fprintln(os.Stderr, "Usage: openbvr.exe [options] <file1.bvr> [file2.bvr ...]")
-		flag.PrintDefaults()
+		flag.Usage()
 		os.Exit(2)
 	}
 
@@ -122,22 +163,22 @@ func main() {
 	exitCode := 0
 	for _, p := range paths {
 		if err := handleOne(p, handleOptions{
-			Debug:        *debug,
-			DryRun:       *dryRun,
-			PreferH265:   *preferH265,
-			NoProbe:      *noProbe,
-			ProbeSeconds: *probeSeconds,
-			NoRemux:      *noRemux,
-			NoTranscode:  *noTranscode,
-			ForceRemux:   *forceRemux,
-			ConvertOnly:  *convertOnly,
+			Debug:         *debug,
+			DryRun:        *dryRun,
+			PreferH265:    *preferH265,
+			NoProbe:       *noProbe,
+			ProbeSeconds:  *probeSeconds,
+			NoRemux:       *noRemux,
+			NoTranscode:   *noTranscode,
+			ForceRemux:    *forceRemux,
+			ConvertOnly:   *convertOnly,
 			ExportSidecar: *exportSidecar,
-			OutputFormat: *outputFormat,
-			CacheDir:     cacheDir,
-			AssumeFPS:    fps,
-			VLC:          vlcPaths,
-			FF:           ffPaths,
-			FFAvailable:  (ffErr == nil),
+			OutputFormat:  *outputFormat,
+			CacheDir:      cacheDir,
+			AssumeFPS:     fps,
+			VLC:           vlcPaths,
+			FF:            ffPaths,
+			FFAvailable:   (ffErr == nil),
 		}); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			exitCode = 1
