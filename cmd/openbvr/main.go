@@ -91,11 +91,6 @@ func main() {
 		return
 	}
 
-	if len(paths) == 0 {
-		flag.Usage()
-		os.Exit(2)
-	}
-
 	// Load config
 	cfgPath := *configFlag
 	if cfgPath == "" {
@@ -151,6 +146,11 @@ func main() {
 		fmt.Printf("Cache:   %s\n", cacheDir)
 		fmt.Printf("FPS:     %g\n", fps)
 		return
+	}
+
+	if len(paths) == 0 {
+		flag.Usage()
+		os.Exit(2)
 	}
 
 	// Ensure cache dir exists (if we might use it)
