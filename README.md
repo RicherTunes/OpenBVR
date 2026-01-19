@@ -22,6 +22,7 @@ Useful options:
 
 ```bat
 openbvr.exe -debug "clip.bvr"
+openbvr.exe -version
 openbvr.exe -prefer-h265 "clip.bvr"
 openbvr.exe -force-remux "clip.bvr"
 openbvr.exe -convert-only -export-sidecar -output-format mp4 "clip.bvr"

@@ -1,11 +1,11 @@
-$ErrorActionPreference = "Stop"
-
 param(
   [ValidateSet("amd64", "arm64", "both")]
   [string]$Arch = "both",
   [string]$Version = "dev",
   [switch]$Package
 )
+
+$ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $repoRoot
@@ -41,7 +41,18 @@ function Build-One([string]$goarch, [string]$outRoot) {
   Copy-Item packaging\windows\OpenBVR\*.cmd $pkgDir -Force
   Copy-Item packaging\windows\OpenBVR\*.ps1 $pkgDir -Force
   Copy-Item packaging\windows\OpenBVR\README.txt $pkgDir -Force
+  if (Test-Path -LiteralPath "LICENSE") {
+    Copy-Item LICENSE $pkgDir -Force
+  }
   Copy-Item (Join-Path $outRoot "openbvr.exe") (Join-Path $pkgDir "openbvr.exe") -Force
+
+  $meta = @()
+  $meta += "OpenBVR"
+  $meta += "Version: $Version"
+  if ($commit) { $meta += "Commit:  $commit" }
+  if ($date) { $meta += "Date:    $date" }
+  $meta += "Repo:    https://github.com/RicherTunes/OpenBVR"
+  ($meta -join "`r`n") | Out-File -Encoding ascii -NoNewline (Join-Path $pkgDir "VERSION.txt")
 
   $zipName = "OpenBVR-Windows-$goarch.zip"
   if (Test-Path $zipName) { Remove-Item $zipName -Force }
@@ -54,4 +65,3 @@ switch ($Arch) {
   "arm64" { Build-One "arm64" "dist_arm64" }
   "both"  { Build-One "amd64" "dist"; Build-One "arm64" "dist_arm64" }
 }
-
