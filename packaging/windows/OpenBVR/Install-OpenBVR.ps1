@@ -73,8 +73,36 @@ function Get-ScriptDir {
 
 $scriptDir = Get-ScriptDir
 
+function Resolve-SourceExePath {
+  param([string]$Value)
+
+  if (-not [string]::IsNullOrWhiteSpace($Value)) {
+    return $Value
+  }
+
+  # Default: expected layout in release zip (openbvr.exe next to scripts)
+  $p = Join-Path $scriptDir 'openbvr.exe'
+  if (Test-Path -LiteralPath $p) { return $p }
+
+  # Dev-friendly fallback: look for dist/openbvr.exe when running from the repo
+  $dir = $scriptDir
+  for ($i = 0; $i -lt 6; $i++) {
+    $d = Join-Path $dir 'dist\openbvr.exe'
+    if (Test-Path -LiteralPath $d) { return $d }
+
+    $d2 = Join-Path $dir 'dist_arm64\openbvr.exe'
+    if (Test-Path -LiteralPath $d2) { return $d2 }
+
+    $parent = Split-Path -Parent $dir
+    if ([string]::IsNullOrWhiteSpace($parent) -or $parent -eq $dir) { break }
+    $dir = $parent
+  }
+
+  return (Join-Path $scriptDir 'openbvr.exe')
+}
+
 if ([string]::IsNullOrWhiteSpace($SourceExe)) {
-  $SourceExe = Join-Path $scriptDir 'openbvr.exe'
+  $SourceExe = Resolve-SourceExePath $SourceExe
 }
 if ([string]::IsNullOrWhiteSpace($InstallDir)) {
   $InstallDir = Join-Path $env:LOCALAPPDATA 'OpenBVR'
@@ -138,7 +166,19 @@ function Get-CurrentBvrProgId {
 }
 
 if (-not (Test-Path -LiteralPath $SourceExe)) {
-  throw "Cannot find openbvr.exe at '$SourceExe'. Run Install.cmd from the extracted OpenBVR folder (or pass -SourceExe explicitly)."
+  throw @"
+Cannot find openbvr.exe at '$SourceExe'.
+
+If you're installing from a release zip:
+  - Extract the zip
+  - Run Install.cmd from the extracted OpenBVR folder (where openbvr.exe is next to Install.cmd)
+
+If you're running from the repo source tree:
+  - Build it first:
+      go build -o dist\openbvr.exe .\cmd\openbvr
+  - Then run:
+      powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-OpenBVR.ps1 -SourceExe ..\..\..\dist\openbvr.exe
+"@
 }
 
 Write-Info "Installing OpenBVR (per-user)..."
