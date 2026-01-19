@@ -1,0 +1,92 @@
+name: Bug report
+description: Something isn't working (install, playback, conversion)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        **Please don't upload private footage.** Logs and metadata are usually enough.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - Install/Setup scripts (Install.cmd / Setup.cmd)
+        - VLC discovery / VLC won't launch
+        - Playback (VLC opens but video/audio/seeking is broken)
+        - FFmpeg salvage/remux/transcode
+        - Config / env overrides
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Tell us what you expected to happen and what actually happened.
+      placeholder: "Example: double-clicking .bvr opens VLC but video is black; -force-remux creates an MP4 with correct video but no audio."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact steps + the exact OpenBVR command you ran.
+      placeholder: |
+        1) ...
+        2) ...
+        Command:
+        openbvr.exe -debug "C:\path\clip.bvr"
+    validations:
+      required: true
+
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Help us help you.
+      value: |
+        - Windows version:
+        - OpenBVR version (run `openbvr.exe -version`):
+        - VLC version + install path:
+        - FFmpeg version + install path (if used):
+        - Blue Iris installed on this machine? (yes/no):
+    validations:
+      required: true
+
+  - type: textarea
+    id: selftest
+    attributes:
+      label: Self-test output
+      description: Paste the output of `openbvr.exe -self-test`.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug logs
+      description: Paste the output of `openbvr.exe -debug -dry-run "yourclip.bvr"` (or just `-debug` if it launches VLC).
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: clip
+    attributes:
+      label: Clip metadata (no footage)
+      description: If you can, provide non-sensitive metadata: file size, camera codec (H.264/H.265), fps, whether audio is enabled, etc.
+      placeholder: |
+        - file size: 123 MB
+        - camera codec: H.265
+        - audio: on/off
+        - frame rate: 15 fps
+    validations:
+      required: false

@@ -1,3 +1,8 @@
+<!-- Badges -->
+[![build](https://github.com/RicherTunes/OpenBVR/actions/workflows/build.yml/badge.svg)](https://github.com/RicherTunes/OpenBVR/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/RicherTunes/OpenBVR?sort=semver)](https://github.com/RicherTunes/OpenBVR/releases)
+[![license](https://img.shields.io/github/license/RicherTunes/OpenBVR)](LICENSE)
+
 # OpenBVR
 
 OpenBVR is a small Windows-first tool that tries very hard to play Blue Iris `.bvr` clips **without** installing Blue Iris on the viewing machine.
@@ -9,6 +14,8 @@ It works by:
 3. If VLC still can't open the file cleanly (or if you force it), **salvaging with FFmpeg** into MP4/MKV (remux/copy first; optional transcode as last resort), then opening the result in VLC.
 
 This is not magic — some `.bvr` files are truly not VLC/FFmpeg-friendly — but this approach gets you as close to "just double-click it" as reality allows.
+
+> **Not affiliated with Blue Iris.** “Blue Iris” is a product name/trademark of its respective owner. This project is an independent helper tool.
 
 ## Quick start (end-user)
 
@@ -35,6 +42,40 @@ From the extracted release folder:
 - `Setup.cmd` = install + optionally download portable VLC + portable FFmpeg + write `openbvr.ini`
 - `Install.cmd` = only install OpenBVR + file association + context menu
 - `Uninstall.cmd` = remove per-user install + registry entries
+
+## Troubleshooting
+
+If it fails, it’s usually one of:
+
+- VLC not found / wrong path
+- `cvlc.exe` missing (probe skipped)
+- FFmpeg not found (salvage disabled)
+- The `.bvr` is still being written / corrupt / “not really a plain stream”
+
+Start here:
+
+- [Troubleshooting guide](docs/troubleshooting.md)
+- [FAQ](docs/faq.md)
+- [Config file](docs/config.md)
+
+When filing an issue, include:
+
+```bat
+openbvr.exe -version
+openbvr.exe -self-test
+openbvr.exe -debug -dry-run "yourclip.bvr"
+```
+
+## Dependencies and downloads
+
+OpenBVR does **not** ship VLC or FFmpeg in releases.
+
+- You can install them yourself (system-wide), or
+- Run `Setup.cmd` to download *portable* builds into `%LOCALAPPDATA%\OpenBVR\deps`.
+
+Notes, licenses, and why this is done this way:
+
+- [Dependencies and licensing notes](docs/dependencies.md)
 
 ## Build (developers)
 
@@ -77,6 +118,18 @@ go install github.com/RicherTunes/OpenBVR/cmd/openbvr@latest
 - `packaging/msi/wix` ... starter WiX files (MSI work-in-progress)
 - `docs/config.md` ... config file and env overrides
 
+## Support
+
+- Please open a GitHub issue with:
+  - `openbvr.exe -version`
+  - `openbvr.exe -self-test`
+  - `openbvr.exe -debug -dry-run "yourfile.bvr"` (if VLC is installed)
+- **Do not** upload private footage. If you need to share a sample, redact/sanitize it first.
+
 ## License
 
 MIT (see `LICENSE`).
+
+## Security
+
+Please see [SECURITY.md](SECURITY.md) for how to report vulnerabilities.

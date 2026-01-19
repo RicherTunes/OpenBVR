@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest an idea / improvement for OpenBVR
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea? Nice.
+
+        A great request includes: the use case, why it's needed, and what a "good" UX looks like.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      placeholder: "Example: I want a tray app that watches a folder and auto-exports MP4 sidecars."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: "Describe what you'd like OpenBVR to do. Command line flags? UI? Installer option?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      placeholder: "Any other approaches you've tried or considered?"
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra context
+      placeholder: "Mockups, screenshots, similar tools, etc."
+    validations:
+      required: false
