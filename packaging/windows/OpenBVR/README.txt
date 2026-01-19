@@ -47,8 +47,8 @@ This will:
   - (Optionally) download portable VLC + FFmpeg into %LOCALAPPDATA%\OpenBVR\deps
   - Write a config file openbvr.ini so OpenBVR knows where the tools live
 
-Install (adds file association + context menu)
-----------------------------------------------
+Install (context menu + optional default handler)
+-------------------------------------------------
 Run:
   Install.cmd
 
@@ -56,10 +56,13 @@ This installs OpenBVR to:
   %LOCALAPPDATA%\OpenBVR\openbvr.exe
 
 Then it:
-  - associates .bvr files with OpenBVR (per-user)
   - adds right-click menu entries:
-      "Open with OpenBVR"
-      "Open with OpenBVR (Remux)"
+      "Open with OpenBVR (VLC)"
+      "Open with OpenBVR (VLC, Remux)"
+  - if Blue Iris is NOT installed, it may also associate .bvr files with OpenBVR (per-user)
+    (if Blue Iris IS installed, OpenBVR avoids taking over by default to prevent conflicts)
+    - to force it anyway, run:
+        powershell -NoProfile -ExecutionPolicy Bypass -File .\\Install-OpenBVR.ps1 -ForceDefaultAssociation
 
 Uninstall
 ---------

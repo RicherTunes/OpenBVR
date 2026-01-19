@@ -3,7 +3,8 @@ Setup-OpenBVR.ps1
 
 One-step setup (per-user; no admin required):
   - Installs OpenBVR to %LOCALAPPDATA%\OpenBVR
-  - Registers .bvr file association + context menu
+  - Adds context menu entries for .bvr files
+  - If Blue Iris is not installed, OpenBVR can also become the default .bvr handler (per-user)
   - Optionally downloads portable VLC + FFmpeg into %LOCALAPPDATA%\OpenBVR\deps
   - Writes openbvr.ini so OpenBVR can find vlc.exe/ffmpeg.exe
 
@@ -34,7 +35,7 @@ param(
   [switch]$DryRun,
 
   # Verbose logs.
-  [switch]$Debug
+  [switch]$Trace
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,7 +52,7 @@ function Get-ScriptDir {
 }
 
 function Write-DebugLog([string]$msg) {
-  if ($Debug) { Write-Host "[debug] $msg" -ForegroundColor DarkGray }
+  if ($Trace) { Write-Host "[trace] $msg" -ForegroundColor DarkGray }
 }
 
 $scriptDir = Get-ScriptDir
@@ -230,11 +231,15 @@ $vlcExe = Find-VLC
 if ($vlcExe) {
   Write-Ok "VLC found: $vlcExe"
 } elseif ($DownloadVLC) {
-  Write-Warn "VLC not found. Downloading portable VLC..."
-  $vlcRoot = Join-Path $depsDir 'vlc'
-  Download-PortableVLC -DestRoot $vlcRoot
-  $vlcExe = Find-VLC
-  if ($vlcExe) { Write-Ok "VLC installed (portable): $vlcExe" } else { Write-Warn "VLC download finished, but vlc.exe still not found." }
+  if ($DryRun) {
+    Write-Info "(DryRun) Would download portable VLC into: $(Join-Path $depsDir 'vlc')"
+  } else {
+    Write-Warn "VLC not found. Downloading portable VLC..."
+    $vlcRoot = Join-Path $depsDir 'vlc'
+    Download-PortableVLC -DestRoot $vlcRoot
+    $vlcExe = Find-VLC
+    if ($vlcExe) { Write-Ok "VLC installed (portable): $vlcExe" } else { Write-Warn "VLC download finished, but vlc.exe still not found." }
+  }
 } else {
   Write-Warn "VLC not found. (DownloadVLC=false)"
 }
@@ -248,16 +253,20 @@ if ($ff) {
   $ffprobeExe = $ff.ffprobe
   Write-Ok "FFmpeg found: $ffmpegExe"
 } elseif ($DownloadFFmpeg) {
-  Write-Warn "FFmpeg not found. Downloading portable FFmpeg..."
-  $ffRoot = Join-Path $depsDir 'ffmpeg'
-  Download-PortableFFmpeg -DestRoot $ffRoot
-  $ff = Find-FFmpeg
-  if ($ff) {
-    $ffmpegExe = $ff.ffmpeg
-    $ffprobeExe = $ff.ffprobe
-    Write-Ok "FFmpeg installed (portable): $ffmpegExe"
+  if ($DryRun) {
+    Write-Info "(DryRun) Would download portable FFmpeg into: $(Join-Path $depsDir 'ffmpeg')"
   } else {
-    Write-Warn "FFmpeg download finished, but ffmpeg.exe still not found."
+    Write-Warn "FFmpeg not found. Downloading portable FFmpeg..."
+    $ffRoot = Join-Path $depsDir 'ffmpeg'
+    Download-PortableFFmpeg -DestRoot $ffRoot
+    $ff = Find-FFmpeg
+    if ($ff) {
+      $ffmpegExe = $ff.ffmpeg
+      $ffprobeExe = $ff.ffprobe
+      Write-Ok "FFmpeg installed (portable): $ffmpegExe"
+    } else {
+      Write-Warn "FFmpeg download finished, but ffmpeg.exe still not found."
+    }
   }
 } else {
   Write-Warn "FFmpeg not found. (DownloadFFmpeg=false)"
@@ -274,10 +283,16 @@ if ($vlcExe) { $lines += "vlc=$vlcExe" }
 if ($ffmpegExe) { $lines += "ffmpeg=$ffmpegExe" }
 if ($ffprobeExe) { $lines += "ffprobe=$ffprobeExe" }
 
-Set-Content -LiteralPath $cfgPath -Value $lines -Encoding UTF8
-Write-Ok "Wrote config: $cfgPath"
+if ($DryRun) {
+  Write-Info "(DryRun) Would write config: $cfgPath"
+} else {
+  New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
+  Set-Content -LiteralPath $cfgPath -Value $lines -Encoding UTF8
+  Write-Ok "Wrote config: $cfgPath"
+}
 
 Write-Host "" 
 Write-Ok "Done."
-Write-Host "- Double-click any .bvr, or right-click -> 'Open with OpenBVR'."
+Write-Host "- Right-click any .bvr -> 'Open with OpenBVR (VLC)'."
+Write-Host "- If OpenBVR is set as default, you can also double-click .bvr files."
 Write-Host "- Cache output goes to: $(Join-Path $InstallDir 'cache')" 
