@@ -53,13 +53,13 @@ jobs:
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File dist_arm64\OpenBVR\Install-OpenBVR.ps1 -DryRun
 
       - name: Upload artifact (amd64)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: OpenBVR-Windows-amd64
           path: OpenBVR-Windows-amd64.zip
 
       - name: Upload artifact (arm64)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: OpenBVR-Windows-arm64
           path: OpenBVR-Windows-arm64.zip
