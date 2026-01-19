@@ -24,7 +24,8 @@ param(
 
   # Set OpenBVR as default .bvr handler (HKCU\Software\Classes\.bvr -> OpenBVR.BVRFile).
   # If Blue Iris is detected, OpenBVR will NOT take over by default (unless -ForceDefaultAssociation is set).
-  [bool]$SetDefaultAssociation = $true,
+  # Accepts $true/$false, 1/0, or strings like "true"/"false" (useful when called via .cmd wrappers).
+  [object]$SetDefaultAssociation = $true,
 
   # Force taking over .bvr default association even if Blue Iris appears to be installed.
   [switch]$ForceDefaultAssociation,
@@ -36,6 +37,29 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+function Convert-ToBool {
+  param(
+    [Parameter(ValueFromPipeline = $true)]
+    [object]$Value,
+    [bool]$Default
+  )
+
+  if ($null -eq $Value) { return $Default }
+  if ($Value -is [bool]) { return [bool]$Value }
+  if ($Value -is [int]) { return ([int]$Value -ne 0) }
+
+  $s = ($Value.ToString()).Trim().ToLowerInvariant()
+  switch ($s) {
+    "1" { return $true }
+    "0" { return $false }
+    "true" { return $true }
+    "false" { return $false }
+    "yes" { return $true }
+    "no" { return $false }
+    default { return $Default }
+  }
+}
 
 function Get-ScriptDir {
   # In some execution modes $PSScriptRoot may be empty during param binding.
@@ -124,6 +148,8 @@ Write-Info "  Install: $InstallDir"
 if ($DryRun) {
   Write-Warn "DryRun enabled: no files/registry will be modified."
 }
+
+$SetDefaultAssociation = Convert-ToBool -Value $SetDefaultAssociation -Default $true
 
 if (-not $DryRun) {
   New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null

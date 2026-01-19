@@ -28,8 +28,9 @@ param(
   [switch]$Force,
 
   # Download portable VLC + FFmpeg if they're not found.
-  [bool]$DownloadVLC = $true,
-  [bool]$DownloadFFmpeg = $true,
+  # Accepts $true/$false, 1/0, or strings like "true"/"false" (useful when called via .cmd wrappers).
+  [object]$DownloadVLC = $true,
+  [object]$DownloadFFmpeg = $true,
 
   # Do not download, write files, or touch registry; only print what would happen.
   [switch]$DryRun,
@@ -40,6 +41,29 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+
+function Convert-ToBool {
+  param(
+    [Parameter(ValueFromPipeline = $true)]
+    [object]$Value,
+    [bool]$Default
+  )
+
+  if ($null -eq $Value) { return $Default }
+  if ($Value -is [bool]) { return [bool]$Value }
+  if ($Value -is [int]) { return ([int]$Value -ne 0) }
+
+  $s = ($Value.ToString()).Trim().ToLowerInvariant()
+  switch ($s) {
+    "1" { return $true }
+    "0" { return $false }
+    "true" { return $true }
+    "false" { return $false }
+    "yes" { return $true }
+    "no" { return $false }
+    default { return $Default }
+  }
+}
 
 function Get-ScriptDir {
   # In some execution modes $PSScriptRoot may be empty during param binding.
@@ -78,6 +102,9 @@ try {
 if ($DryRun) {
   Write-Warn "DryRun enabled: no downloads/files/registry will be modified."
 }
+
+$DownloadVLC = Convert-ToBool -Value $DownloadVLC -Default $true
+$DownloadFFmpeg = Convert-ToBool -Value $DownloadFFmpeg -Default $true
 
 if (-not (Test-Path -LiteralPath $SourceExe)) {
   throw "Cannot find openbvr.exe at '$SourceExe'. Run Setup.cmd from the extracted OpenBVR folder (or pass -SourceExe explicitly)."
