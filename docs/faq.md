@@ -19,6 +19,21 @@ No. OpenBVR is an independent helper tool.
 
 No. This is a **clip viewer** (file-in, video-out). It does not replicate Blue Iris’s database/timeline UI.
 
+## Will OpenBVR replace Blue Iris as the default `.bvr` app?
+
+If Blue Iris is installed, OpenBVR tries to avoid taking over the default `.bvr` file association to prevent conflicts.
+
+Either way, OpenBVR adds right-click menu entries like:
+
+- `Open with OpenBVR (VLC)`
+- `Open with OpenBVR (VLC, Remux)`
+
+You can also force OpenBVR to become the default handler:
+
+```bat
+Install.cmd -ForceDefaultAssociation
+```
+
 ## Why does VLC sometimes fail to open a `.bvr`?
 
 Because the file may not be a clean, standard container. Common issues:

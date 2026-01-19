@@ -150,7 +150,21 @@ If you hit a PowerShell execution policy error, use:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Setup-OpenBVR.ps1 -DryRun
 ```
 
-## 8) Filing an issue (what to include)
+## 8) Blue Iris is installed (default association conflicts)
+
+If Blue Iris is installed, OpenBVR tries **not** to take over the default `.bvr` handler automatically.
+
+Use the context menu entries instead:
+
+- Right-click `.bvr` → `Open with OpenBVR (VLC)`
+
+If you really want OpenBVR to become the default handler anyway, re-run install with:
+
+```bat
+Install.cmd -ForceDefaultAssociation
+```
+
+## 9) Filing an issue (what to include)
 
 Please include:
 

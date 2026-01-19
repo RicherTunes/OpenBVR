@@ -40,7 +40,7 @@ openbvr.exe -convert-only -export-sidecar -output-format mp4 "clip.bvr"
 From the extracted release folder:
 
 - `Setup.cmd` = install + optionally download portable VLC + portable FFmpeg + write `openbvr.ini`
-- `Install.cmd` = only install OpenBVR + file association + context menu
+- `Install.cmd` = install OpenBVR + context menu entries (and set default `.bvr` handler when Blue Iris is not installed)
 - `Uninstall.cmd` = remove per-user install + registry entries
 
 ## Troubleshooting

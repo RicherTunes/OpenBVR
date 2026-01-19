@@ -4,7 +4,7 @@ OpenBVR reads an optional `openbvr.ini` file.
 
 Default location:
 
-- Windows: `%LOCALAPPDATA%\\OpenBVR\\openbvr.ini`
+- Windows: `%LOCALAPPDATA%\OpenBVR\openbvr.ini`
 - Other OSes: `$XDG_CONFIG_HOME/OpenBVR/openbvr.ini` (or `~/.config/OpenBVR/openbvr.ini`)
 
 ## Format
@@ -34,4 +34,3 @@ These override the config file:
 - `OPENBVR_FFMPEG`
 - `OPENBVR_FFPROBE`
 - `OPENBVR_CACHE`
-

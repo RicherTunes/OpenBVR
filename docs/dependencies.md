@@ -28,7 +28,8 @@ If you run `Setup.cmd`, it can download **portable builds** of VLC and FFmpeg in
 You can disable downloads:
 
 ```bat
-Setup.cmd -DownloadVLC:$false -DownloadFFmpeg:$false
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "& '.\\Setup-OpenBVR.ps1' -DownloadVLC:$false -DownloadFFmpeg:$false"
 ```
 
 (Or run `Install.cmd` instead, which never downloads anything.)
@@ -59,4 +60,3 @@ If you use Setup downloads:
 
 - They are fetched over HTTPS.
 - OpenBVR writes the resolved paths into `openbvr.ini` so the runtime discovery is deterministic.
-
