@@ -153,7 +153,8 @@ New-Item -Path "HKCU:\Software\Classes\$progId" -Force | Out-Null
 Set-ItemProperty -Path "HKCU:\Software\Classes\$progId" -Name '(default)' -Value 'BVR Video Clip'
 
 New-Item -Path "HKCU:\Software\Classes\$progId\shell\open\command" -Force | Out-Null
-Set-ItemProperty -Path "HKCU:\Software\Classes\$progId\shell\open\command" -Name '(default)' -Value "\"$destExe\" \"%1\""
+$openCmd = ('"{0}" "%1"' -f $destExe)
+Set-ItemProperty -Path "HKCU:\Software\Classes\$progId\shell\open\command" -Name '(default)' -Value $openCmd
 
 # Optional icon (uses VLC icon if available? We'll just point to OpenBVR itself)
 New-Item -Path "HKCU:\Software\Classes\$progId\DefaultIcon" -Force | Out-Null
@@ -186,14 +187,15 @@ $ctx = "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenB
 New-Item -Path "$ctx\command" -Force | Out-Null
 Set-ItemProperty -Path "$ctx" -Name '(default)' -Value 'Open with OpenBVR (VLC)'
 Set-ItemProperty -Path "$ctx" -Name 'Icon' -Value "$destExe,0"
-Set-ItemProperty -Path "$ctx\command" -Name '(default)' -Value "\"$destExe\" \"%1\""
+Set-ItemProperty -Path "$ctx\command" -Name '(default)' -Value $openCmd
 
 # Optional: force-remux entry (useful for stubborn files / better seeking)
 $ctx2 = "HKCU:\Software\Classes\SystemFileAssociations\.bvr\shell\Open with OpenBVR (VLC, Remux)"
 New-Item -Path "$ctx2\command" -Force | Out-Null
 Set-ItemProperty -Path "$ctx2" -Name '(default)' -Value 'Open with OpenBVR (VLC, Remux)'
 Set-ItemProperty -Path "$ctx2" -Name 'Icon' -Value "$destExe,0"
-Set-ItemProperty -Path "$ctx2\command" -Name '(default)' -Value "\"$destExe\" -force-remux \"%1\""
+$remuxCmd = ('"{0}" -force-remux "%1"' -f $destExe)
+Set-ItemProperty -Path "$ctx2\command" -Name '(default)' -Value $remuxCmd
 
 # App Paths
 $appPaths = "HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\openbvr.exe"
