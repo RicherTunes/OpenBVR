@@ -37,7 +37,7 @@ jobs:
           $lines | Out-File -Encoding ascii -NoNewline "OpenBVR-SHA256SUMS.txt"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             OpenBVR-Windows-amd64.zip
